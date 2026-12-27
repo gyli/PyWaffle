@@ -719,18 +719,32 @@ class Waffle(Figure):
         raise ValueError(f'Argument sort_values should be True, False, "desc" or "asc", got {value!r}.')
 
     @staticmethod
+    def _is_finite(value) -> bool:
+        """Whether a real number is neither NaN nor infinite.
+
+        Compared rather than passed to math.isfinite, which raises OverflowError on a
+        huge int instead of answering. A huge int is finite; the block-count cap is
+        what refuses it, with a message that says how to scale the chart instead.
+        """
+        return value == value and value not in (math.inf, -math.inf)
+
+    @staticmethod
     def _validate_geometry(par: Dict):
         """Check the grid dimensions and the block shape arguments."""
         Waffle._validate_positive_int(par, "rows")
         Waffle._validate_positive_int(par, "columns")
 
-        if not isinstance(par["block_aspect_ratio"], numbers.Real) or par["block_aspect_ratio"] <= 0:
+        if (
+            not isinstance(par["block_aspect_ratio"], numbers.Real)
+            or not Waffle._is_finite(par["block_aspect_ratio"])
+            or par["block_aspect_ratio"] <= 0
+        ):
             raise ValueError(
                 f"Argument block_aspect_ratio should be a positive number, got {par['block_aspect_ratio']!r}."
             )
 
         for name in ("interval_ratio_x", "interval_ratio_y"):
-            if not isinstance(par[name], numbers.Real) or par[name] < 0:
+            if not isinstance(par[name], numbers.Real) or not Waffle._is_finite(par[name]) or par[name] < 0:
                 raise ValueError(f"Argument {name} should be zero or a positive number, got {par[name]!r}.")
 
     def _validate_values(self, par: Dict):
@@ -768,6 +782,8 @@ class Waffle(Figure):
         for value in par["values"]:
             if isinstance(value, bool) or not isinstance(value, numbers.Real):
                 raise ValueError(f"Argument values should contain only numbers, got {value!r}.")
+            if not Waffle._is_finite(value):
+                raise ValueError(f"Argument values should contain only finite numbers, got {value!r}.")
 
         if any(v < 0 for v in par["values"]):
             raise ValueError("Argument values should not contain negative numbers.")
