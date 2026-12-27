@@ -1,4 +1,8 @@
-Unreleased
+v1.2.1 (2026-12-27)
+
+Fixes
+
+* Reject NaN and infinite values in `values`, `block_aspect_ratio`, `interval_ratio_x` and `interval_ratio_y` with a clear validation error ([#81](https://github.com/gyli/PyWaffle/pull/81))
 
 Other
 
