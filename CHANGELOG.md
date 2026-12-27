@@ -1,3 +1,7 @@
+vNEXT (unreleased)
+
+---
+
 v1.2.1 (2026-12-27)
 
 Fixes
