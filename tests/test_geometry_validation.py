@@ -82,6 +82,19 @@ class TestBlockGeometry(ValidationMixin, unittest.TestCase):
         self._rejects("interval_ratio_x should be zero or a positive number", interval_ratio_x=-1)
         self._rejects("interval_ratio_y should be zero or a positive number", interval_ratio_y=-0.5)
 
+    def test_non_finite_geometry_is_rejected_by_name(self):
+        """NaN and infinity passed the sign checks and failed later in matplotlib."""
+        # NaN is neither <= 0 nor < 0, and infinity is positive, so both reached
+        # _setup_axes and raised "Axis limits cannot be NaN or Inf" without naming
+        # the argument that caused it
+        for bad in (float("nan"), float("inf"), float("-inf")):
+            with self.subTest(block_aspect_ratio=bad):
+                self._rejects("block_aspect_ratio should be a positive number", block_aspect_ratio=bad)
+            with self.subTest(interval_ratio_x=bad):
+                self._rejects("interval_ratio_x should be zero or a positive number", interval_ratio_x=bad)
+            with self.subTest(interval_ratio_y=bad):
+                self._rejects("interval_ratio_y should be zero or a positive number", interval_ratio_y=bad)
+
     def test_zero_interval_is_valid(self):
         """Zero spacing is legitimate: it is how a continuous tiled grid is drawn."""
         fig = plt.figure(FigureClass=Waffle, rows=2, columns=2, values=[2, 2], interval_ratio_x=0, interval_ratio_y=0)
@@ -122,6 +135,15 @@ class TestValueTypes(ValidationMixin, unittest.TestCase):
         """bool subclasses int, so True would otherwise have counted as one block."""
         # bool is a subclass of int, so True would silently count as one block
         self._rejects("values should contain only numbers", values=[True, False])
+
+    def test_non_finite_values_are_rejected_by_name(self):
+        """NaN and infinity are numbers, so they passed and failed converting to blocks."""
+        # NaN raised "cannot convert float NaN to integer" and infinity raised
+        # OverflowError, although every argument check here is meant to raise
+        # ValueError naming the argument
+        for bad in (float("nan"), float("inf"), float("-inf")):
+            with self.subTest(values=bad):
+                self._rejects("values should contain only finite numbers", values=[10, bad])
 
     def test_a_scalar_is_rejected_with_a_useful_message(self):
         """A bare number says what values should be, rather than failing in len()."""
