@@ -774,7 +774,9 @@ class Waffle(Figure):
         # check for three categories and then be read one character at a time.
         for name in ("colors", "labels"):
             if isinstance(par[name], str):
-                raise ValueError(f"Argument {name} should be a list with one entry per category, got the single string {par[name]!r}.")
+                raise ValueError(
+                    f"Argument {name} should be a list with one entry per category, got the single string {par[name]!r}."
+                )
         if par["colors"] and len(par["colors"]) != self.values_len:
             raise ValueError("Length of colors doesn't match the values.")
 
