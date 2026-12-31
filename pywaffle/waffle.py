@@ -770,6 +770,13 @@ class Waffle(Figure):
 
     def _validate_labels_and_colors(self, par: Dict):
         """Check the per-category arguments are as long as values."""
+        # A single string has a length too, so "red" would pass the length
+        # check for three categories and then be read one character at a time.
+        for name in ("colors", "labels"):
+            if isinstance(par[name], str):
+                raise ValueError(
+                    f"Argument {name} should be a list with one entry per category, got the single string {par[name]!r}."
+                )
         if par["colors"] and len(par["colors"]) != self.values_len:
             raise ValueError("Length of colors doesn't match the values.")
 

@@ -501,6 +501,14 @@ class TestErrorPaths(WaffleTestCase):
         with self.assertRaisesRegex(ValueError, "colors"):
             plt.figure(FigureClass=Waffle, rows=5, values=[10, 20], colors=["red"])
 
+    def test_colors_as_a_single_string(self):
+        with self.assertRaisesRegex(ValueError, "colors should be a list"):
+            plt.figure(FigureClass=Waffle, rows=5, values=[10, 20, 30], colors="red")
+
+    def test_labels_as_a_single_string(self):
+        with self.assertRaisesRegex(ValueError, "labels should be a list"):
+            plt.figure(FigureClass=Waffle, rows=5, values=[10, 20], labels="AB")
+
     def test_labels_length_mismatch(self):
         with self.assertRaisesRegex(ValueError, "labels"):
             plt.figure(FigureClass=Waffle, rows=5, values=[10, 20], labels=["A"])
